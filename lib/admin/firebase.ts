@@ -23,7 +23,8 @@ function getApp(): App {
 export function firestore(): Firestore {
   if (!db) {
     db = getFirestore(getApp());
-    db.settings({ ignoreUndefinedProperties: true });
+    // REST instead of gRPC: much faster cold starts on serverless.
+    db.settings({ ignoreUndefinedProperties: true, preferRest: true });
   }
   return db;
 }

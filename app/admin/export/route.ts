@@ -5,6 +5,7 @@ import { categoryById, methodLabel } from "@/lib/admin/finance-config";
 import { isIso } from "@/lib/admin/periods";
 
 export const dynamic = "force-dynamic";
+export const preferredRegion = "fra1";
 
 const cell = (value: string | number) => {
   const text = String(value);
