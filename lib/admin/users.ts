@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "./firebase";
@@ -85,13 +86,13 @@ export async function updateUser(uid: string, data: Record<string, unknown>) {
 export const isManager = (user: AdminUser) => user.role === "admin" && user.status === "active";
 
 /** Session + profile, with the session-version check (revoked sessions die immediately). */
-export async function currentUser(): Promise<{ session: Session; user: AdminUser } | null> {
+export const currentUser = cache(async (): Promise<{ session: Session; user: AdminUser } | null> => {
   const session = await readSession();
   if (!session) return null;
   const user = await getUser(session.uid);
   if (!user || user.sessionVersion !== session.sv || user.status === "blocked") return null;
   return { session, user };
-}
+});
 
 /** Gate for every financial page and action: password + Authenticator code + approved manager. */
 export async function requireManager(): Promise<AdminUser> {
