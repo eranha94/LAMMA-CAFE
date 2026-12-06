@@ -2,15 +2,24 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-const weeklyHours: Record<number, { open: number; close: number } | null> = {
-  0: { open: 7, close: 21 },
-  1: { open: 7, close: 21 },
-  2: { open: 7, close: 21 },
-  3: null,
-  4: { open: 7, close: 22 },
-  5: { open: 7, close: 22 },
-  6: { open: 7, close: 21 },
-};
+type Shift = { open: number; close: number }; // minutes from midnight
+const t = (hh: number, mm = 0) => hh * 60 + mm;
+const SHIFTS: Shift[] = [{ open: t(7), close: t(13) }, { open: t(17), close: t(21) }];
+
+// 0 = Sunday … 6 = Saturday. Wednesday closed.
+const weeklyHours: Record<number, Shift[]> = { 0: SHIFTS, 1: SHIFTS, 2: SHIFTS, 3: [], 4: SHIFTS, 5: SHIFTS, 6: SHIFTS };
+
+const DAY_NAMES = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+/** "נפגשים מחר ב־07:00" / "נפגשים בחמישי ב־07:00" for the next open day after `day`. */
+function nextOpening(day: number) {
+  for (let ahead = 1; ahead <= 7; ahead++) {
+    const shifts = weeklyHours[(day + ahead) % 7];
+    if (shifts.length) return `נפגשים ${ahead === 1 ? "מחר" : `ב${DAY_NAMES[(day + ahead) % 7]}`} ב־${clock(shifts[0].open)}`;
+  }
+  return "";
+}
 
 function getJerusalemNow() {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -18,7 +27,7 @@ function getJerusalemNow() {
     weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   }).formatToParts(new Date());
 
   const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
@@ -38,13 +47,15 @@ export function OpenStatus({ compact = false }: { compact?: boolean }) {
 
   const status = useMemo(() => {
     if (!now) return { open: true, label: "בודקים שעות…", detail: "" };
-    const hours = weeklyHours[now.day];
-    if (!hours) return { open: false, label: "סגור היום", detail: "נפגשים מחר ב־07:00" };
+    const shifts = weeklyHours[now.day];
+    if (!shifts.length) return { open: false, label: "סגור היום", detail: nextOpening(now.day) };
 
-    const isOpen = now.minutes >= hours.open * 60 && now.minutes < hours.close * 60;
-    if (isOpen) return { open: true, label: "פתוח עכשיו", detail: `עד ${String(hours.close).padStart(2, "0")}:00` };
-    if (now.minutes < hours.open * 60) return { open: false, label: "נפתח היום", detail: "ב־07:00" };
-    return { open: false, label: "סגור כרגע", detail: now.day === 2 ? "נפגשים בחמישי ב־07:00" : "נפגשים מחר ב־07:00" };
+    const current = shifts.find((s) => now.minutes >= s.open && now.minutes < s.close);
+    if (current) return { open: true, label: "פתוח עכשיו", detail: `עד ${clock(current.close)}` };
+    const later = shifts.find((s) => now.minutes < s.open);
+    if (later && later === shifts[0]) return { open: false, label: "נפתח היום", detail: `ב־${clock(later.open)}` };
+    if (later) return { open: false, label: "הפסקת צהריים", detail: `נפתח שוב ב־${clock(later.open)}` };
+    return { open: false, label: "סגור כרגע", detail: nextOpening(now.day) };
   }, [now]);
 
   return (

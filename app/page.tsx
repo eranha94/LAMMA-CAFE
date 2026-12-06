@@ -1,14 +1,15 @@
 /* eslint-disable @next/next/no-img-element */
 import { MotionController, OpenStatus, StoryVideo } from "./experience";
 
+const SHIFTS = "07:00–13:00 · 17:00–21:00";
 const hours = [
-  ["ראשון", "07:00–21:00"],
-  ["שני", "07:00–21:00"],
-  ["שלישי", "07:00–21:00"],
+  ["ראשון", SHIFTS],
+  ["שני", SHIFTS],
+  ["שלישי", SHIFTS],
   ["רביעי", "סגור"],
-  ["חמישי", "07:00–22:00"],
-  ["שישי", "07:00–22:00"],
-  ["שבת", "07:00–21:00"],
+  ["חמישי", SHIFTS],
+  ["שישי", SHIFTS],
+  ["שבת", SHIFTS],
 ];
 
 const Arrow = () => <span className="arrow" aria-hidden="true">↙</span>;
