@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 type Shift = { open: number; close: number }; // minutes from midnight
 const t = (hh: number, mm = 0) => hh * 60 + mm;
-const SHIFTS: Shift[] = [{ open: t(7), close: t(13) }, { open: t(17), close: t(21) }];
+const SHIFTS: Shift[] = [{ open: t(7), close: t(13) }, { open: t(17), close: t(22) }];
 
 // 0 = Sunday … 6 = Saturday. Wednesday closed.
 const weeklyHours: Record<number, Shift[]> = { 0: SHIFTS, 1: SHIFTS, 2: SHIFTS, 3: [], 4: SHIFTS, 5: SHIFTS, 6: SHIFTS };

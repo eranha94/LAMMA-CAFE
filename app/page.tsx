@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { MotionController, OpenStatus, StoryVideo } from "./experience";
 
-const SHIFTS = "07:00–13:00 · 17:00–21:00";
+const SHIFTS = "07:00–13:00 · 17:00–22:00";
 const hours = [
   ["ראשון", SHIFTS],
   ["שני", SHIFTS],
